@@ -1,575 +1,1330 @@
-<!-- ================= 2. VISTA: BALANCE POR PERSONA ================= -->
-<section id="view-balance-persona" class="grid-layout" style="display: none;">
+<!DOCTYPE html>
+<html lang="es">
+  <head>
+    <base target="_top">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Finanzas Familiares · Familia Bautista</title>
 
-  <!-- Barra superior de período y acción rápida -->
-  <div class="glass full-width view-toolbar">
-    <div class="toolbar-left">
-      <h3>Cuentas Familiares</h3>
-      <div class="chart-controls period-pill">
-        <i class="fas fa-chevron-left"></i>
-        <span>2027 Ene</span>
-        <i class="fas fa-chevron-right"></i>
+    <!-- Librerías Externas -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="stylesheet" href="css/style.css?v=3">
+  </head>
+  <body>
+
+    <!-- ============================================== -->
+    <!-- MENÚ LATERAL (CON CONTROL DE ROLES)            -->
+    <!-- ============================================== -->
+    <nav class="sidebar">
+
+      <!-- Logo Familia Bautista -->
+      <div class="logo">
+        <i class="fas fa-home logo-icon"></i>
+        <span class="logo-text">Familia Bautista</span>
       </div>
-    </div>
 
-    <div class="toolbar-right">
-      <div class="collection-summary">
-        <span>Recaudado del mes:</span>
-        <strong>$1.850.000 / $2.400.000</strong>
-      </div>
-      <button type="button" class="btn-primary-sm" data-roles="admin,colaborador" onclick="abrirModalMovimiento()">
-        <i class="fas fa-plus"></i> Registrar abono
-      </button>
-    </div>
-  </div>
+      <!-- GRUPO RESUMEN CON SUBMENÚ -->
+      <div class="submenu-container" id="submenu-wrapper" data-roles="admin,colaborador,integrante">
+        <div class="menu-item active" id="btn-resumen" onclick="toggleSubmenu()">
+          <i class="fas fa-chart-pie menu-item-icon"></i>
+          <span class="menu-text">Resumen</span>
+          <span class="menu-ellipsis" aria-hidden="true">
+            <i class="fas fa-ellipsis-h"></i>
+          </span>
+        </div>
 
-  <!-- Tarjetas individuales por integrante / núcleo familiar -->
-  <div class="full-width members-grid">
-
-    <!-- Tarjeta 1: Superadministradora -->
-    <article class="glass member-card">
-      <div class="member-card-top">
-        <div class="member-identity">
-          <div class="member-avatar avatar-admin">YB</div>
-          <div>
-            <h4>Yenny Bautista</h4>
-            <span class="role-badge role-badge-sm role-admin">
-              <i class="fas fa-crown"></i> Superadministradora
-            </span>
+        <div class="submenu" id="submenu-resumen">
+          <div class="submenu-item active" id="btn-sub-general" onclick="cambiarVista('dashboard', this)">
+            <i class="fas fa-wallet submenu-icon"></i>
+            <span class="menu-text">Balance general</span>
+          </div>
+          <div class="submenu-item" id="btn-sub-persona" onclick="cambiarVista('balance-persona', this)">
+            <i class="fas fa-users submenu-icon"></i>
+            <span class="menu-text">Balance por persona</span>
           </div>
         </div>
-        <span class="status-pill status-pill-ok">Al día</span>
       </div>
 
-      <div class="member-metrics">
+      <div class="menu-item" id="btn-arriendo" data-roles="admin,colaborador,arrendatario" onclick="cambiarVista('arriendo', this)">
+        <i class="fas fa-key menu-item-icon"></i>
+        <span class="menu-text">Arrendamiento</span>
+      </div>
+
+      <div class="menu-item" id="btn-libro-maestro" data-roles="admin" onclick="cambiarVista('libro-maestro', this)">
+        <i class="fas fa-book-open menu-item-icon"></i>
+        <span class="menu-text">Libro Maestro</span>
+      </div>
+
+      <div class="menu-item" id="btn-herramientas" data-roles="admin,colaborador" onclick="cambiarVista('herramientas', this)">
+        <i class="fas fa-tools menu-item-icon"></i>
+        <span class="menu-text">Herramientas</span>
+      </div>
+
+      <div class="sidebar-spacer"></div>
+
+      <!-- BOTONES INFERIORES: Tema, Actualizar y Cerrar Sesión -->
+      <div class="bottom-actions">
+        <div class="theme-switch" onclick="toggleTheme()" title="Cambiar Tema">
+          <i class="fas fa-moon"></i>
+          <div class="switch-circle"></div>
+          <i class="fas fa-sun"></i>
+        </div>
+        <i class="fas fa-sync-alt btn-refresh" onclick="window.location.reload()" title="Actualizar Datos"></i>
+        <i class="fas fa-sign-out-alt btn-logout" onclick="cerrarSesion()" title="Cerrar Sesión"></i>
+      </div>
+    </nav>
+
+    <!-- ============================================== -->
+    <!-- ÁREA PRINCIPAL                                 -->
+    <!-- ============================================== -->
+    <main class="main-content">
+
+      <header class="section-header page-header">
         <div>
-          <span class="metric-label">Cuota mes</span>
-          <strong class="metric-val">$600.000</strong>
+          <h2 id="header-title">Hola, Yenny 👋🏻</h2>
+          <p id="header-subtitle" class="header-subtitle">Estás viendo la pestaña Balance general</p>
         </div>
-        <div>
-          <span class="metric-label">Abonado</span>
-          <strong class="metric-val amount-success">$600.000</strong>
-        </div>
-        <div>
-          <span class="metric-label">Saldo</span>
-          <strong class="metric-val">$0</strong>
-        </div>
-      </div>
-
-      <div class="progress-wrap">
-        <div class="progress-meta">
-          <span>Cumplimiento</span>
-          <span>100%</span>
-        </div>
-        <div class="progress-track">
-          <div class="progress-fill fill-success" style="width: 100%;"></div>
-        </div>
-      </div>
-
-      <div class="member-card-actions">
-        <button type="button" class="btn-ghost-sm">Ver historial</button>
-        <button type="button" class="btn-outline-accent-sm" data-roles="admin,colaborador" onclick="abrirModalMovimiento()">
-          + Abono
-        </button>
-      </div>
-    </article>
-
-    <!-- Tarjeta 2: Delegado -->
-    <article class="glass member-card">
-      <div class="member-card-top">
-        <div class="member-identity">
-          <div class="member-avatar avatar-delegado">AJ</div>
-          <div>
-            <h4>Andrés Jiménez</h4>
-            <span class="role-badge role-badge-sm role-colaborador">
-              <i class="fas fa-user-shield"></i> Delegado
-            </span>
+        <div class="header-date">
+          <div class="role-badge role-admin" id="badge-rol-activo">
+            <i class="fas fa-crown"></i> Superadministradora
           </div>
+          <div class="date-badge" id="fecha-hoy">Cargando fecha...</div>
         </div>
-        <span class="status-pill status-pill-ok">Al día</span>
-      </div>
+      </header>
 
-      <div class="member-metrics">
-        <div>
-          <span class="metric-label">Cuota mes</span>
-          <strong class="metric-val">$600.000</strong>
-        </div>
-        <div>
-          <span class="metric-label">Abonado</span>
-          <strong class="metric-val amount-success">$650.000</strong>
-        </div>
-        <div>
-          <span class="metric-label">A favor</span>
-          <strong class="metric-val amount-success">+$50.000</strong>
-        </div>
-      </div>
+      <!-- ================= 1. VISTA: BALANCE GENERAL ================= -->
+      <section id="view-dashboard" class="grid-layout">
 
-      <div class="progress-wrap">
-        <div class="progress-meta">
-          <span>Cumplimiento</span>
-          <span>100%</span>
-        </div>
-        <div class="progress-track">
-          <div class="progress-fill fill-success" style="width: 100%;"></div>
-        </div>
-      </div>
-
-      <div class="member-card-actions">
-        <button type="button" class="btn-ghost-sm">Ver historial</button>
-        <button type="button" class="btn-outline-accent-sm" data-roles="admin,colaborador" onclick="abrirModalMovimiento()">
-          + Abono
-        </button>
-      </div>
-    </article>
-
-    <!-- Tarjeta 3: Integrante Familiar (Parcial) -->
-    <article class="glass member-card">
-      <div class="member-card-top">
-        <div class="member-identity">
-          <div class="member-avatar avatar-familiar">F3</div>
+        <!-- 1. Tarjeta Gastos -->
+        <div class="kpi-card kpi-danger glass third-width" style="order: 1;">
           <div>
-            <h4>Núcleo Familiar 3</h4>
-            <span class="role-badge role-badge-sm role-integrante">
-              <i class="fas fa-users"></i> Integrante Familiar
-            </span>
+            <div class="kpi-title"><i class="fas fa-arrow-down"></i> Gastos</div>
+            <div class="kpi-trend trend-danger">+5% vs mes ant.</div>
           </div>
+          <div class="kpi-value">$1.250.000</div>
         </div>
-        <span class="status-pill status-pill-warn">Parcial</span>
-      </div>
 
-      <div class="member-metrics">
-        <div>
-          <span class="metric-label">Cuota mes</span>
-          <strong class="metric-val">$600.000</strong>
-        </div>
-        <div>
-          <span class="metric-label">Abonado</span>
-          <strong class="metric-val">$350.000</strong>
-        </div>
-        <div>
-          <span class="metric-label">Pendiente</span>
-          <strong class="metric-val amount-danger">-$250.000</strong>
-        </div>
-      </div>
-
-      <div class="progress-wrap">
-        <div class="progress-meta">
-          <span>Cumplimiento</span>
-          <span>58%</span>
-        </div>
-        <div class="progress-track">
-          <div class="progress-fill fill-warning" style="width: 58%;"></div>
-        </div>
-      </div>
-
-      <div class="member-card-actions">
-        <button type="button" class="btn-ghost-sm">Ver historial</button>
-        <button type="button" class="btn-outline-accent-sm" data-roles="admin,colaborador" onclick="abrirModalMovimiento()">
-          + Abono
-        </button>
-      </div>
-    </article>
-
-    <!-- Tarjeta 4: Integrante Familiar (Pendiente) -->
-    <article class="glass member-card">
-      <div class="member-card-top">
-        <div class="member-identity">
-          <div class="member-avatar avatar-familiar">F4</div>
+        <!-- 2. Tarjeta Saldo -->
+        <div class="kpi-card kpi-gold glass third-width" style="order: 2;">
           <div>
-            <h4>Núcleo Familiar 4</h4>
-            <span class="role-badge role-badge-sm role-integrante">
-              <i class="fas fa-users"></i> Integrante Familiar
-            </span>
+            <div class="kpi-title"><i class="fas fa-wallet"></i> Saldo</div>
+            <div class="kpi-trend trend-neutral">Disponible</div>
           </div>
+          <div class="kpi-value">$1.550.000</div>
         </div>
-        <span class="status-pill status-pill-danger">Pendiente</span>
-      </div>
 
-      <div class="member-metrics">
-        <div>
-          <span class="metric-label">Cuota mes</span>
-          <strong class="metric-val">$600.000</strong>
+        <!-- 3. Tarjeta Ingresos -->
+        <div class="kpi-card kpi-success glass third-width" style="order: 3;">
+          <div>
+            <div class="kpi-title"><i class="fas fa-arrow-up"></i> Ingresos</div>
+            <div class="kpi-trend trend-success">Estable</div>
+          </div>
+          <div class="kpi-value">$2.800.000</div>
         </div>
-        <div>
-          <span class="metric-label">Abonado</span>
-          <strong class="metric-val">$250.000</strong>
+
+        <!-- 4. Contenedor de Gráficos (4 Tarjetas) -->
+        <div class="charts-wrapper" style="order: 4;">
+
+          <!-- Gráfico: Rendimiento Anual -->
+          <div class="glass chart-card">
+            <div class="chart-card-header">
+              <h3>Rendimiento Anual</h3>
+              <div class="chart-controls">
+                <i class="fas fa-chevron-left"></i>
+                <span>2027 Ene</span>
+                <i class="fas fa-chevron-right"></i>
+              </div>
+            </div>
+            <div class="chart-canvas-wrap">
+              <canvas id="chart-anual"></canvas>
+            </div>
+          </div>
+
+          <!-- Gráfico: Rendimiento Mensual -->
+          <div class="glass chart-card">
+            <div class="chart-card-header">
+              <h3>Rendimiento Mensual</h3>
+              <div class="chart-controls">
+                <i class="fas fa-chevron-left"></i>
+                <span>2027 Ene</span>
+                <i class="fas fa-chevron-right"></i>
+              </div>
+            </div>
+            <div class="chart-canvas-wrap">
+              <canvas id="chart-mensual"></canvas>
+            </div>
+          </div>
+
+          <!-- Gráfico: Circular (Distribución) -->
+          <div class="glass chart-card">
+            <div class="chart-card-header">
+              <h3>Distribución de Gastos</h3>
+              <div class="chart-controls">
+                <i class="fas fa-chevron-left"></i>
+                <span>2027 Ene</span>
+                <i class="fas fa-chevron-right"></i>
+              </div>
+            </div>
+            <div class="chart-canvas-wrap chart-canvas-center">
+              <canvas id="chart-circular"></canvas>
+            </div>
+          </div>
+
+          <!-- Gráfico: Columnas Apiladas (Flujo) -->
+          <div class="glass chart-card">
+            <div class="chart-card-header">
+              <h3>Flujo de Efectivo</h3>
+              <div class="chart-controls">
+                <i class="fas fa-chevron-left"></i>
+                <span>2027 Ene</span>
+                <i class="fas fa-chevron-right"></i>
+              </div>
+            </div>
+            <div class="chart-canvas-wrap">
+              <canvas id="chart-apilado"></canvas>
+            </div>
+          </div>
+
         </div>
-        <div>
-          <span class="metric-label">Pendiente</span>
-          <strong class="metric-val amount-danger">-$350.000</strong>
+
+        <!-- 5. Tabla de Movimientos (3 columnas para coincidir con el app.js actual) -->
+        <div class="glass full-width table-card" style="order: 5;">
+          <div class="table-card-header">
+            <h3>Últimos Movimientos</h3>
+            <span class="link-accent" onclick="cambiarVista('libro-maestro', document.getElementById('btn-libro-maestro'))">Ver todo</span>
+          </div>
+          <table>
+            <thead>
+              <tr>
+                <th>Fecha</th>
+                <th>Concepto</th>
+                <th class="text-right">Monto</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>03 Ene</td>
+                <td>Pago Luz</td>
+                <td class="text-right amount-danger">-$120.000</td>
+              </tr>
+              <tr>
+                <td>02 Ene</td>
+                <td>Arriendo Apto</td>
+                <td class="text-right amount-success">+$800.000</td>
+              </tr>
+              <tr>
+                <td>01 Ene</td>
+                <td>Mercado</td>
+                <td class="text-right amount-danger">-$450.000</td>
+              </tr>
+            </tbody>
+          </table>
         </div>
-      </div>
+      </section>
 
-      <div class="progress-wrap">
-        <div class="progress-meta">
-          <span>Cumplimiento</span>
-          <span>42%</span>
-        </div>
-        <div class="progress-track">
-          <div class="progress-fill fill-danger" style="width: 42%;"></div>
-        </div>
-      </div>
+      <!-- ================= 2. VISTA: BALANCE POR PERSONA ================= -->
+      <section id="view-balance-persona" class="grid-layout" style="display: none;">
 
-      <div class="member-card-actions">
-        <button type="button" class="btn-ghost-sm">Ver historial</button>
-        <button type="button" class="btn-outline-accent-sm" data-roles="admin,colaborador" onclick="abrirModalMovimiento()">
-          + Abono
-        </button>
-      </div>
-    </article>
+        <!-- Barra superior de período y acción rápida -->
+        <div class="glass full-width view-toolbar">
+          <div class="toolbar-left">
+            <h3>Cuentas Familiares</h3>
+            <div class="chart-controls period-pill">
+              <i class="fas fa-chevron-left"></i>
+              <span>2027 Ene</span>
+              <i class="fas fa-chevron-right"></i>
+            </div>
+          </div>
 
-  </div>
-
-  <!-- Tabla de detalle de aportes por persona -->
-  <div class="glass full-width table-card">
-    <div class="table-card-header">
-      <h3>Historial de Aportes y Abonos</h3>
-      <div class="filter-pills">
-        <button type="button" class="filter-pill active">Todos</button>
-        <button type="button" class="filter-pill">Yenny</button>
-        <button type="button" class="filter-pill">Andrés</button>
-        <button type="button" class="filter-pill">Núcleo 3</button>
-        <button type="button" class="filter-pill">Núcleo 4</button>
-      </div>
-    </div>
-    <table>
-      <thead>
-        <tr>
-          <th>Fecha</th>
-          <th>Integrante</th>
-          <th>Concepto</th>
-          <th>Medio</th>
-          <th class="text-right">Monto</th>
-        </tr>
-      </thead>
-      <tbody>
-        <tr>
-          <td>05 Ene 2027</td>
-          <td>Andrés Jiménez</td>
-          <td>Abono cuota mensual + servicios</td>
-          <td><span class="tag-pill">Transferencia</span></td>
-          <td class="text-right amount-success">+$650.000</td>
-        </tr>
-        <tr>
-          <td>04 Ene 2027</td>
-          <td>Yenny Bautista</td>
-          <td>Cuota mensual hogar</td>
-          <td><span class="tag-pill">Efectivo</span></td>
-          <td class="text-right amount-success">+$600.000</td>
-        </tr>
-        <tr>
-          <td>03 Ene 2027</td>
-          <td>Núcleo Familiar 3</td>
-          <td>Primer abono enero</td>
-          <td><span class="tag-pill">Transferencia</span></td>
-          <td class="text-right amount-success">+$350.000</td>
-        </tr>
-      </tbody>
-    </table>
-  </div>
-
-</section>
-
-<!-- ================= 3. VISTA: ARRENDAMIENTO ================= -->
-<section id="view-arriendo" class="grid-layout" style="display: none;">
-
-  <!-- 4 KPIs de Arrendamiento (12 columnas = 4 x quarter-width) -->
-  <div class="kpi-card kpi-success glass quarter-width">
-    <div>
-      <div class="kpi-title"><i class="fas fa-check-circle"></i> Estado Actual</div>
-      <div class="kpi-trend trend-success">Enero 2027 cubierto</div>
-    </div>
-    <div class="kpi-value" style="color: var(--success);">AL DÍA</div>
-  </div>
-
-  <div class="kpi-card glass quarter-width">
-    <div>
-      <div class="kpi-title"><i class="fas fa-file-invoice-dollar" style="color: var(--accent);"></i> Canon Mensual</div>
-      <div class="kpi-trend trend-neutral">Contrato ordinario</div>
-    </div>
-    <div class="kpi-value">$800.000</div>
-  </div>
-
-  <div class="kpi-card kpi-gold glass quarter-width">
-    <div>
-      <div class="kpi-title"><i class="fas fa-calendar-day"></i> Próximo Corte</div>
-      <div class="kpi-trend trend-neutral">Día 5 de cada mes</div>
-    </div>
-    <div class="kpi-value">05 Feb</div>
-  </div>
-
-  <div class="kpi-card glass quarter-width">
-    <div>
-      <div class="kpi-title"><i class="fas fa-piggy-bank" style="color: var(--success);"></i> Recaudado 2027</div>
-      <div class="kpi-trend trend-neutral">1 de 12 meses</div>
-    </div>
-    <div class="kpi-value">$800.000</div>
-  </div>
-
-  <!-- Ficha del Contrato Vigente -->
-  <div class="glass half-width card-padded contract-card">
-    <div class="contract-header">
-      <div>
-        <h3 class="card-title" style="margin-bottom: 6px;">Contrato Vigente</h3>
-        <span class="role-badge role-badge-sm role-arrendatario">
-          <i class="fas fa-key"></i> Inquilino
-        </span>
-      </div>
-      <button type="button" class="btn-ghost-sm" data-roles="admin" onclick="abrirModalContrato()">
-        <i class="fas fa-pen"></i> Parametrizar
-      </button>
-    </div>
-
-    <div class="contract-meta-grid">
-      <div class="meta-box">
-        <span class="metric-label">Arrendatario</span>
-        <strong>Nombre del Inquilino</strong>
-      </div>
-      <div class="meta-box">
-        <span class="metric-label">Tipo de contrato</span>
-        <strong>Contrato ordinario</strong>
-      </div>
-      <div class="meta-box">
-        <span class="metric-label">Fecha de inicio</span>
-        <strong>01 Ene 2027</strong>
-      </div>
-      <div class="meta-box">
-        <span class="metric-label">Vencimiento</span>
-        <strong>31 Dic 2027</strong>
-      </div>
-    </div>
-
-    <div class="contract-notes">
-      <span class="metric-label">Observaciones</span>
-      <p>Incluye servicio de agua básico. Pago habilitado los primeros 5 días de cada mes por transferencia o efectivo.</p>
-    </div>
-
-    <div class="contract-actions" data-roles="admin,colaborador">
-      <button type="button" class="btn-primary-sm" onclick="abrirModalMovimiento()">
-        <i class="fas fa-plus"></i> Registrar pago de canon
-      </button>
-    </div>
-  </div>
-
-  <!-- Tablero Visual de Cumplimiento Anual (12 meses) -->
-  <div class="glass half-width card-padded">
-    <div class="table-card-header" style="margin-bottom: 16px;">
-      <h3>Control Mensual 2027</h3>
-      <span class="card-subtitle">Estado mes a mes</span>
-    </div>
-
-    <div class="months-grid">
-      <div class="month-cell month-paid"><span>Ene</span><i class="fas fa-check"></i></div>
-      <div class="month-cell month-current"><span>Feb</span><i class="fas fa-clock"></i></div>
-      <div class="month-cell"><span>Mar</span><i class="fas fa-minus"></i></div>
-      <div class="month-cell"><span>Abr</span><i class="fas fa-minus"></i></div>
-      <div class="month-cell"><span>May</span><i class="fas fa-minus"></i></div>
-      <div class="month-cell"><span>Jun</span><i class="fas fa-minus"></i></div>
-      <div class="month-cell"><span>Jul</span><i class="fas fa-minus"></i></div>
-      <div class="month-cell"><span>Ago</span><i class="fas fa-minus"></i></div>
-      <div class="month-cell"><span>Sep</span><i class="fas fa-minus"></i></div>
-      <div class="month-cell"><span>Oct</span><i class="fas fa-minus"></i></div>
-      <div class="month-cell"><span>Nov</span><i class="fas fa-minus"></i></div>
-      <div class="month-cell"><span>Dic</span><i class="fas fa-minus"></i></div>
-    </div>
-
-    <div class="months-legend">
-      <span><i class="legend-dot dot-paid"></i> Pagado</span>
-      <span><i class="legend-dot dot-current"></i> En curso</span>
-      <span><i class="legend-dot dot-pending"></i> Próximo</span>
-    </div>
-  </div>
-
-  <!-- Historial de Pagos de Arrendamiento -->
-  <div class="glass full-width table-card">
-    <div class="table-card-header">
-      <h3>Historial de Pagos de Arrendamiento</h3>
-      <span class="card-subtitle">Últimos registros</span>
-    </div>
-    <table>
-      <thead>
-        <tr>
-          <th>Período</th>
-          <th>Fecha de pago</th>
-          <th>Medio</th>
-          <th>Estado</th>
-          <th class="text-right">Monto</th>
-        </tr>
-      </thead>
-      <tbody>
-        <tr>
-          <td>Enero 2027</td>
-          <td>03 Ene 2027</td>
-          <td><span class="tag-pill">Transferencia</span></td>
-          <td><span class="status-pill status-pill-ok">Pagado</span></td>
-          <td class="text-right amount-success">+$800.000</td>
-        </tr>
-      </tbody>
-    </table>
-  </div>
-
-</section>
-
-<!-- ================= 4. VISTA: HERRAMIENTAS ================= -->
-<section id="view-herramientas" class="grid-layout" style="display: none;">
-
-  <!-- Herramienta 1: Divisor de Gastos + Generador de Cobro WhatsApp -->
-  <div class="glass half-width card-padded tool-panel">
-    <div class="table-card-header">
-      <h3><i class="fas fa-calculator" style="color: var(--accent); margin-right: 8px;"></i>Divisor de Gastos & Cobro</h3>
-    </div>
-
-    <div class="form-grid" style="margin-bottom: 10px;">
-      <div class="grid-span-full">
-        <label class="tool-label" for="concepto-div">Concepto del cobro</label>
-        <input type="text" id="concepto-div" placeholder="Ej: Recibo de energía Enero 2027" class="tool-input">
-      </div>
-
-      <div>
-        <label class="tool-label" for="monto-div">Valor total ($ COP)</label>
-        <input type="number" id="monto-div" placeholder="Ej: 280000" class="tool-input">
-      </div>
-
-      <div>
-        <label class="tool-label" for="personas-div">Dividir entre</label>
-        <input type="number" id="personas-div" value="4" min="1" max="12" class="tool-input">
-      </div>
-    </div>
-
-    <div class="split-result-box">
-      <span>Cuota por persona / familia</span>
-      <strong id="res-div">$0</strong>
-    </div>
-
-    <div class="tool-btn-row">
-      <button type="button" class="btn-action" onclick="dividirGasto()">
-        <i class="fas fa-equals"></i> Calcular cuota
-      </button>
-      <button type="button" class="btn-whatsapp" onclick="copiarCobroWhatsApp()">
-        <i class="fab fa-whatsapp"></i> Copiar cobro
-      </button>
-    </div>
-  </div>
-
-  <!-- Herramienta 2: Exportación y Respaldos -->
-  <div class="glass half-width card-padded tool-panel">
-    <div class="table-card-header">
-      <h3><i class="fas fa-file-export" style="color: var(--success); margin-right: 8px;"></i>Respaldos y Exportación</h3>
-    </div>
-    <p class="card-subtitle" style="margin-bottom: 14px;">
-      Descarga un archivo compatible con Excel o guarda una copia completa de seguridad de las cuentas de 2027.
-    </p>
-
-    <div class="backup-options">
-      <div class="backup-item">
-        <div>
-          <strong>Reporte Mensual (CSV / Excel)</strong>
-          <p>Movimientos, categorías y saldos del período activo.</p>
-        </div>
-        <button type="button" class="btn-outline-accent-sm">
-          <i class="fas fa-file-csv"></i> Exportar
-        </button>
-      </div>
-
-      <div class="backup-item">
-        <div>
-          <strong>Copia de Seguridad Total (JSON)</strong>
-          <p>Incluye perfiles, contratos e historial completo 2027.</p>
-        </div>
-        <button type="button" class="btn-outline-accent-sm" data-roles="admin">
-          <i class="fas fa-download"></i> Respaldar
-        </button>
-      </div>
-    </div>
-
-    <div class="backup-footer">
-      <i class="fas fa-shield-alt"></i>
-      <span>Último respaldo registrado: Sin respaldos aún</span>
-    </div>
-  </div>
-
-  <!-- Herramienta 3: Directorio de Perfiles y Roles (Solo Superadministradora) -->
-  <div class="glass full-width table-card" data-roles="admin">
-    <div class="table-card-header">
-      <div>
-        <h3>Directorio de Perfiles y Permisos</h3>
-        <p class="card-subtitle">Administra quién puede consultar o gestionar las finanzas del hogar</p>
-      </div>
-      <button type="button" class="btn-primary-sm" onclick="abrirModalPerfil()">
-        <i class="fas fa-user-plus"></i> Nuevo perfil
-      </button>
-    </div>
-
-    <table>
-      <thead>
-        <tr>
-          <th>Usuario</th>
-          <th>Rol asignado</th>
-          <th>Acceso</th>
-          <th>Estado</th>
-          <th class="text-right">Acciones</th>
-        </tr>
-      </thead>
-      <tbody>
-        <tr>
-          <td><strong>Yenny Bautista</strong></td>
-          <td>
-            <span class="role-badge role-badge-sm role-admin">
-              <i class="fas fa-crown"></i> Superadministradora
-            </span>
-          </td>
-          <td>Control total</td>
-          <td><span class="status-pill status-pill-ok">Activo</span></td>
-          <td class="text-right">
-            <button type="button" class="icon-action-btn" title="Perfil principal protegido" disabled>
-              <i class="fas fa-lock"></i>
+          <div class="toolbar-right">
+            <div class="collection-summary">
+              <span>Recaudado del mes:</span>
+              <strong>$1.850.000 / $2.400.000</strong>
+            </div>
+            <button type="button" class="btn-primary-sm" data-roles="admin,colaborador" onclick="abrirModalMovimiento()">
+              <i class="fas fa-plus"></i> Registrar abono
             </button>
-          </td>
-        </tr>
-        <tr>
-          <td><strong>Andrés Jiménez</strong></td>
-          <td>
-            <span class="role-badge role-badge-sm role-colaborador">
-              <i class="fas fa-user-shield"></i> Delegado
-            </span>
-          </td>
-          <td>Registro y consulta</td>
-          <td><span class="status-pill status-pill-ok">Activo</span></td>
-          <td class="text-right">
-            <button type="button" class="icon-action-btn" title="Cambiar clave"><i class="fas fa-key"></i></button>
-            <button type="button" class="icon-action-btn danger" title="Desactivar perfil"><i class="fas fa-user-slash"></i></button>
-          </td>
-        </tr>
-        <tr>
-          <td><strong>Núcleo Familiar 3</strong></td>
-          <td>
-            <span class="role-badge role-badge-sm role-integrante">
-              <i class="fas fa-users"></i> Integrante Familiar
-            </span>
-          </td>
-          <td>Solo lectura (Resumen)</td>
-          <td><span class="status-pill status-pill-ok">Activo</span></td>
-          <td class="text-right">
-            <button type="button" class="icon-action-btn" title="Cambiar clave"><i class="fas fa-key"></i></button>
-            <button type="button" class="icon-action-btn danger" title="Desactivar perfil"><i class="fas fa-user-slash"></i></button>
-          </td>
-        </tr>
-        <tr>
-          <td><strong>Inquilino Apto</strong></td>
-          <td>
-            <span class="role-badge role-badge-sm role-arrendatario">
-              <i class="fas fa-key"></i> Inquilino
-            </span>
-          </td>
-          <td>Solo Arrendamiento</td>
-          <td><span class="status-pill status-pill-ok">Activo</span></td>
-          <td class="text-right">
-            <button type="button" class="icon-action-btn" title="Cambiar clave"><i class="fas fa-key"></i></button>
-            <button type="button" class="icon-action-btn danger" title="Desactivar perfil"><i class="fas fa-user-slash"></i></button>
-          </td>
-        </tr>
-      </tbody>
-    </table>
-  </div>
+          </div>
+        </div>
 
-</section>
+        <!-- Tarjetas individuales por integrante / núcleo familiar -->
+        <div class="full-width members-grid">
+
+          <!-- Tarjeta 1: Superadministradora -->
+          <article class="glass member-card">
+            <div class="member-card-top">
+              <div class="member-identity">
+                <div class="member-avatar avatar-admin">YB</div>
+                <div>
+                  <h4>Yenny Bautista</h4>
+                  <span class="role-badge role-badge-sm role-admin">
+                    <i class="fas fa-crown"></i> Superadministradora
+                  </span>
+                </div>
+              </div>
+              <span class="status-pill status-pill-ok">Al día</span>
+            </div>
+
+            <div class="member-metrics">
+              <div>
+                <span class="metric-label">Cuota mes</span>
+                <strong class="metric-val">$600.000</strong>
+              </div>
+              <div>
+                <span class="metric-label">Abonado</span>
+                <strong class="metric-val amount-success">$600.000</strong>
+              </div>
+              <div>
+                <span class="metric-label">Saldo</span>
+                <strong class="metric-val">$0</strong>
+              </div>
+            </div>
+
+            <div class="progress-wrap">
+              <div class="progress-meta">
+                <span>Cumplimiento</span>
+                <span>100%</span>
+              </div>
+              <div class="progress-track">
+                <div class="progress-fill fill-success" style="width: 100%;"></div>
+              </div>
+            </div>
+
+            <div class="member-card-actions">
+              <button type="button" class="btn-ghost-sm">Ver historial</button>
+              <button type="button" class="btn-outline-accent-sm" data-roles="admin,colaborador" onclick="abrirModalMovimiento()">
+                + Abono
+              </button>
+            </div>
+          </article>
+
+          <!-- Tarjeta 2: Delegado -->
+          <article class="glass member-card">
+            <div class="member-card-top">
+              <div class="member-identity">
+                <div class="member-avatar avatar-delegado">AJ</div>
+                <div>
+                  <h4>Andrés Jiménez</h4>
+                  <span class="role-badge role-badge-sm role-colaborador">
+                    <i class="fas fa-user-shield"></i> Delegado
+                  </span>
+                </div>
+              </div>
+              <span class="status-pill status-pill-ok">Al día</span>
+            </div>
+
+            <div class="member-metrics">
+              <div>
+                <span class="metric-label">Cuota mes</span>
+                <strong class="metric-val">$600.000</strong>
+              </div>
+              <div>
+                <span class="metric-label">Abonado</span>
+                <strong class="metric-val amount-success">$650.000</strong>
+              </div>
+              <div>
+                <span class="metric-label">A favor</span>
+                <strong class="metric-val amount-success">+$50.000</strong>
+              </div>
+            </div>
+
+            <div class="progress-wrap">
+              <div class="progress-meta">
+                <span>Cumplimiento</span>
+                <span>100%</span>
+              </div>
+              <div class="progress-track">
+                <div class="progress-fill fill-success" style="width: 100%;"></div>
+              </div>
+            </div>
+
+            <div class="member-card-actions">
+              <button type="button" class="btn-ghost-sm">Ver historial</button>
+              <button type="button" class="btn-outline-accent-sm" data-roles="admin,colaborador" onclick="abrirModalMovimiento()">
+                + Abono
+              </button>
+            </div>
+          </article>
+
+          <!-- Tarjeta 3: Integrante Familiar (Parcial) -->
+          <article class="glass member-card">
+            <div class="member-card-top">
+              <div class="member-identity">
+                <div class="member-avatar avatar-familiar">F3</div>
+                <div>
+                  <h4>Núcleo Familiar 3</h4>
+                  <span class="role-badge role-badge-sm role-integrante">
+                    <i class="fas fa-users"></i> Integrante Familiar
+                  </span>
+                </div>
+              </div>
+              <span class="status-pill status-pill-warn">Parcial</span>
+            </div>
+
+            <div class="member-metrics">
+              <div>
+                <span class="metric-label">Cuota mes</span>
+                <strong class="metric-val">$600.000</strong>
+              </div>
+              <div>
+                <span class="metric-label">Abonado</span>
+                <strong class="metric-val">$350.000</strong>
+              </div>
+              <div>
+                <span class="metric-label">Pendiente</span>
+                <strong class="metric-val amount-danger">-$250.000</strong>
+              </div>
+            </div>
+
+            <div class="progress-wrap">
+              <div class="progress-meta">
+                <span>Cumplimiento</span>
+                <span>58%</span>
+              </div>
+              <div class="progress-track">
+                <div class="progress-fill fill-warning" style="width: 58%;"></div>
+              </div>
+            </div>
+
+            <div class="member-card-actions">
+              <button type="button" class="btn-ghost-sm">Ver historial</button>
+              <button type="button" class="btn-outline-accent-sm" data-roles="admin,colaborador" onclick="abrirModalMovimiento()">
+                + Abono
+              </button>
+            </div>
+          </article>
+
+          <!-- Tarjeta 4: Integrante Familiar (Pendiente) -->
+          <article class="glass member-card">
+            <div class="member-card-top">
+              <div class="member-identity">
+                <div class="member-avatar avatar-familiar">F4</div>
+                <div>
+                  <h4>Núcleo Familiar 4</h4>
+                  <span class="role-badge role-badge-sm role-integrante">
+                    <i class="fas fa-users"></i> Integrante Familiar
+                  </span>
+                </div>
+              </div>
+              <span class="status-pill status-pill-danger">Pendiente</span>
+            </div>
+
+            <div class="member-metrics">
+              <div>
+                <span class="metric-label">Cuota mes</span>
+                <strong class="metric-val">$600.000</strong>
+              </div>
+              <div>
+                <span class="metric-label">Abonado</span>
+                <strong class="metric-val">$250.000</strong>
+              </div>
+              <div>
+                <span class="metric-label">Pendiente</span>
+                <strong class="metric-val amount-danger">-$350.000</strong>
+              </div>
+            </div>
+
+            <div class="progress-wrap">
+              <div class="progress-meta">
+                <span>Cumplimiento</span>
+                <span>42%</span>
+              </div>
+              <div class="progress-track">
+                <div class="progress-fill fill-danger" style="width: 42%;"></div>
+              </div>
+            </div>
+
+            <div class="member-card-actions">
+              <button type="button" class="btn-ghost-sm">Ver historial</button>
+              <button type="button" class="btn-outline-accent-sm" data-roles="admin,colaborador" onclick="abrirModalMovimiento()">
+                + Abono
+              </button>
+            </div>
+          </article>
+
+        </div>
+
+        <!-- Tabla de detalle de aportes por persona -->
+        <div class="glass full-width table-card">
+          <div class="table-card-header">
+            <h3>Historial de Aportes y Abonos</h3>
+            <div class="filter-pills">
+              <button type="button" class="filter-pill active">Todos</button>
+              <button type="button" class="filter-pill">Yenny</button>
+              <button type="button" class="filter-pill">Andrés</button>
+              <button type="button" class="filter-pill">Núcleo 3</button>
+              <button type="button" class="filter-pill">Núcleo 4</button>
+            </div>
+          </div>
+          <table>
+            <thead>
+              <tr>
+                <th>Fecha</th>
+                <th>Integrante</th>
+                <th>Concepto</th>
+                <th>Medio</th>
+                <th class="text-right">Monto</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>05 Ene 2027</td>
+                <td>Andrés Jiménez</td>
+                <td>Abono cuota mensual + servicios</td>
+                <td><span class="tag-pill">Transferencia</span></td>
+                <td class="text-right amount-success">+$650.000</td>
+              </tr>
+              <tr>
+                <td>04 Ene 2027</td>
+                <td>Yenny Bautista</td>
+                <td>Cuota mensual hogar</td>
+                <td><span class="tag-pill">Efectivo</span></td>
+                <td class="text-right amount-success">+$600.000</td>
+              </tr>
+              <tr>
+                <td>03 Ene 2027</td>
+                <td>Núcleo Familiar 3</td>
+                <td>Primer abono enero</td>
+                <td><span class="tag-pill">Transferencia</span></td>
+                <td class="text-right amount-success">+$350.000</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+      </section>
+
+      <!-- ================= 3. VISTA: ARRENDAMIENTO ================= -->
+      <section id="view-arriendo" class="grid-layout" style="display: none;">
+
+        <!-- 4 KPIs de Arrendamiento -->
+        <div class="kpi-card kpi-success glass quarter-width">
+          <div>
+            <div class="kpi-title"><i class="fas fa-check-circle"></i> Estado Actual</div>
+            <div class="kpi-trend trend-success">Enero 2027 cubierto</div>
+          </div>
+          <div class="kpi-value" style="color: var(--success);">AL DÍA</div>
+        </div>
+
+        <div class="kpi-card glass quarter-width">
+          <div>
+            <div class="kpi-title"><i class="fas fa-file-invoice-dollar" style="color: var(--accent);"></i> Canon Mensual</div>
+            <div class="kpi-trend trend-neutral">Contrato ordinario</div>
+          </div>
+          <div class="kpi-value">$800.000</div>
+        </div>
+
+        <div class="kpi-card kpi-gold glass quarter-width">
+          <div>
+            <div class="kpi-title"><i class="fas fa-calendar-day"></i> Próximo Corte</div>
+            <div class="kpi-trend trend-neutral">Día 5 de cada mes</div>
+          </div>
+          <div class="kpi-value">05 Feb</div>
+        </div>
+
+        <div class="kpi-card glass quarter-width">
+          <div>
+            <div class="kpi-title"><i class="fas fa-piggy-bank" style="color: var(--success);"></i> Recaudado 2027</div>
+            <div class="kpi-trend trend-neutral">1 de 12 meses</div>
+          </div>
+          <div class="kpi-value">$800.000</div>
+        </div>
+
+        <!-- Ficha del Contrato Vigente -->
+        <div class="glass half-width card-padded contract-card">
+          <div class="contract-header">
+            <div>
+              <h3 class="card-title" style="margin-bottom: 6px;">Contrato Vigente</h3>
+              <span class="role-badge role-badge-sm role-arrendatario">
+                <i class="fas fa-key"></i> Inquilino
+              </span>
+            </div>
+            <button type="button" class="btn-ghost-sm" data-roles="admin" onclick="abrirModalContrato()">
+              <i class="fas fa-pen"></i> Parametrizar
+            </button>
+          </div>
+
+          <div class="contract-meta-grid">
+            <div class="meta-box">
+              <span class="metric-label">Arrendatario</span>
+              <strong>Nombre del Inquilino</strong>
+            </div>
+            <div class="meta-box">
+              <span class="metric-label">Tipo de contrato</span>
+              <strong>Contrato ordinario</strong>
+            </div>
+            <div class="meta-box">
+              <span class="metric-label">Fecha de inicio</span>
+              <strong>01 Ene 2027</strong>
+            </div>
+            <div class="meta-box">
+              <span class="metric-label">Vencimiento</span>
+              <strong>31 Dic 2027</strong>
+            </div>
+          </div>
+
+          <div class="contract-notes">
+            <span class="metric-label">Observaciones</span>
+            <p>Incluye servicio de agua básico. Pago habilitado los primeros 5 días de cada mes por transferencia o efectivo.</p>
+          </div>
+
+          <div class="contract-actions" data-roles="admin,colaborador">
+            <button type="button" class="btn-primary-sm" onclick="abrirModalMovimiento()">
+              <i class="fas fa-plus"></i> Registrar pago de canon
+            </button>
+          </div>
+        </div>
+
+        <!-- Tablero Visual de Cumplimiento Anual (12 meses) -->
+        <div class="glass half-width card-padded">
+          <div class="table-card-header" style="margin-bottom: 16px;">
+            <h3>Control Mensual 2027</h3>
+            <span class="card-subtitle">Estado mes a mes</span>
+          </div>
+
+          <div class="months-grid">
+            <div class="month-cell month-paid"><span>Ene</span><i class="fas fa-check"></i></div>
+            <div class="month-cell month-current"><span>Feb</span><i class="fas fa-clock"></i></div>
+            <div class="month-cell"><span>Mar</span><i class="fas fa-minus"></i></div>
+            <div class="month-cell"><span>Abr</span><i class="fas fa-minus"></i></div>
+            <div class="month-cell"><span>May</span><i class="fas fa-minus"></i></div>
+            <div class="month-cell"><span>Jun</span><i class="fas fa-minus"></i></div>
+            <div class="month-cell"><span>Jul</span><i class="fas fa-minus"></i></div>
+            <div class="month-cell"><span>Ago</span><i class="fas fa-minus"></i></div>
+            <div class="month-cell"><span>Sep</span><i class="fas fa-minus"></i></div>
+            <div class="month-cell"><span>Oct</span><i class="fas fa-minus"></i></div>
+            <div class="month-cell"><span>Nov</span><i class="fas fa-minus"></i></div>
+            <div class="month-cell"><span>Dic</span><i class="fas fa-minus"></i></div>
+          </div>
+
+          <div class="months-legend">
+            <span><i class="legend-dot dot-paid"></i> Pagado</span>
+            <span><i class="legend-dot dot-current"></i> En curso</span>
+            <span><i class="legend-dot dot-pending"></i> Próximo</span>
+          </div>
+        </div>
+
+        <!-- Historial de Pagos de Arrendamiento -->
+        <div class="glass full-width table-card">
+          <div class="table-card-header">
+            <h3>Historial de Pagos de Arrendamiento</h3>
+            <span class="card-subtitle">Últimos registros</span>
+          </div>
+          <table>
+            <thead>
+              <tr>
+                <th>Período</th>
+                <th>Fecha de pago</th>
+                <th>Medio</th>
+                <th>Estado</th>
+                <th class="text-right">Monto</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Enero 2027</td>
+                <td>03 Ene 2027</td>
+                <td><span class="tag-pill">Transferencia</span></td>
+                <td><span class="status-pill status-pill-ok">Pagado</span></td>
+                <td class="text-right amount-success">+$800.000</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+      </section>
+
+      <!-- ================= 4. VISTA: LIBRO MAESTRO (SOLO SUPERADMIN) ================= -->
+      <section id="view-libro-maestro" class="grid-layout" data-roles="admin" style="display: none;">
+
+        <!-- Barra de cabecera, pestañas y filtros -->
+        <div class="glass full-width master-toolbar">
+          <div class="master-toolbar-top">
+            <div>
+              <div class="master-title-row">
+                <h3>Libro Maestro de Registros</h3>
+                <span class="count-pill" id="master-count">4 registros</span>
+              </div>
+              <p class="card-subtitle">Consulta, corrige o elimina cualquier gasto, ingreso o deuda del hogar</p>
+            </div>
+
+            <button type="button" class="btn-primary-sm" onclick="abrirModalMovimiento()">
+              <i class="fas fa-plus"></i> Nuevo registro
+            </button>
+          </div>
+
+          <div class="master-controls-row">
+            <div class="type-tabs" id="master-type-tabs">
+              <button type="button" class="type-tab active" data-filter="todos">Todos</button>
+              <button type="button" class="type-tab" data-filter="gasto">
+                <i class="fas fa-arrow-down" style="color: var(--danger);"></i> Gastos
+              </button>
+              <button type="button" class="type-tab" data-filter="ingreso">
+                <i class="fas fa-arrow-up" style="color: var(--success);"></i> Ingresos
+              </button>
+              <button type="button" class="type-tab" data-filter="deuda">
+                <i class="fas fa-file-invoice" style="color: var(--gold);"></i> Deudas
+              </button>
+            </div>
+
+            <div class="master-filters">
+              <div class="search-box">
+                <i class="fas fa-search"></i>
+                <input type="text" id="master-search" placeholder="Buscar concepto o nota..." class="search-input">
+              </div>
+
+              <select id="master-filter-persona" class="filter-select">
+                <option value="todas">Todas las personas</option>
+                <option value="Casa / General">Casa / General</option>
+                <option value="Yenny">Yenny</option>
+                <option value="Andrés">Andrés</option>
+                <option value="Núcleo Familiar 3">Núcleo Familiar 3</option>
+                <option value="Inquilino">Inquilino</option>
+              </select>
+
+              <select id="master-filter-mes" class="filter-select">
+                <option value="2027-01">Enero 2027</option>
+                <option value="2027-02">Febrero 2027</option>
+                <option value="todos">Todo 2027</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <!-- Banda de totales según el filtro activo -->
+        <div class="glass third-width mini-summary">
+          <span class="mini-summary-label"><i class="fas fa-arrow-down" style="color: var(--danger);"></i> Gastos filtrados</span>
+          <strong class="mini-summary-val amount-danger" id="sum-master-gastos">-$570.000</strong>
+        </div>
+
+        <div class="glass third-width mini-summary">
+          <span class="mini-summary-label"><i class="fas fa-arrow-up" style="color: var(--success);"></i> Ingresos filtrados</span>
+          <strong class="mini-summary-val amount-success" id="sum-master-ingresos">+$800.000</strong>
+        </div>
+
+        <div class="glass third-width mini-summary">
+          <span class="mini-summary-label"><i class="fas fa-file-invoice" style="color: var(--gold);"></i> Deudas pendientes</span>
+          <strong class="mini-summary-val amount-warning" id="sum-master-deudas">$250.000</strong>
+        </div>
+
+        <!-- Tabla maestra editable -->
+        <div class="glass full-width table-card">
+          <table class="master-table">
+            <thead>
+              <tr>
+                <th>Fecha</th>
+                <th>Tipo</th>
+                <th>Concepto</th>
+                <th>Categoría</th>
+                <th>Persona</th>
+                <th>Estado / Medio</th>
+                <th class="text-right">Monto</th>
+                <th class="text-right">Acciones</th>
+              </tr>
+            </thead>
+            <tbody id="master-table-body">
+              <tr>
+                <td>05 Ene 2027</td>
+                <td><span class="type-pill type-pill-deuda">Deuda</span></td>
+                <td>
+                  <strong class="cell-main">Saldo cuota enero</strong>
+                  <span class="cell-sub">Pendiente abono segunda quincena</span>
+                </td>
+                <td><span class="tag-pill">Cuota hogar</span></td>
+                <td>Núcleo Familiar 3</td>
+                <td><span class="status-pill status-pill-warn">Pendiente</span></td>
+                <td class="text-right amount-warning">$250.000</td>
+                <td class="text-right actions-cell">
+                  <button type="button" class="icon-action-btn" title="Editar registro"><i class="fas fa-pen"></i></button>
+                  <button type="button" class="icon-action-btn danger" title="Eliminar registro" onclick="abrirModalBorrar('Saldo cuota enero')"><i class="fas fa-trash-alt"></i></button>
+                </td>
+              </tr>
+              <tr>
+                <td>03 Ene 2027</td>
+                <td><span class="type-pill type-pill-gasto">Gasto</span></td>
+                <td>
+                  <strong class="cell-main">Recibo de energía</strong>
+                  <span class="cell-sub">Pagado por PSE</span>
+                </td>
+                <td><span class="tag-pill">Servicios</span></td>
+                <td>Casa / General</td>
+                <td><span class="tag-pill">Transferencia</span></td>
+                <td class="text-right amount-danger">-$120.000</td>
+                <td class="text-right actions-cell">
+                  <button type="button" class="icon-action-btn" title="Editar registro"><i class="fas fa-pen"></i></button>
+                  <button type="button" class="icon-action-btn danger" title="Eliminar registro" onclick="abrirModalBorrar('Recibo de energía')"><i class="fas fa-trash-alt"></i></button>
+                </td>
+              </tr>
+              <tr>
+                <td>02 Ene 2027</td>
+                <td><span class="type-pill type-pill-ingreso">Ingreso</span></td>
+                <td>
+                  <strong class="cell-main">Arriendo Apto</strong>
+                  <span class="cell-sub">Canon enero 2027</span>
+                </td>
+                <td><span class="tag-pill">Arriendo</span></td>
+                <td>Inquilino</td>
+                <td><span class="tag-pill">Transferencia</span></td>
+                <td class="text-right amount-success">+$800.000</td>
+                <td class="text-right actions-cell">
+                  <button type="button" class="icon-action-btn" title="Editar registro"><i class="fas fa-pen"></i></button>
+                  <button type="button" class="icon-action-btn danger" title="Eliminar registro" onclick="abrirModalBorrar('Arriendo Apto')"><i class="fas fa-trash-alt"></i></button>
+                </td>
+              </tr>
+              <tr>
+                <td>01 Ene 2027</td>
+                <td><span class="type-pill type-pill-gasto">Gasto</span></td>
+                <td>
+                  <strong class="cell-main">Mercado quincenal</strong>
+                  <span class="cell-sub">Víveres y aseo</span>
+                </td>
+                <td><span class="tag-pill">Alimentación</span></td>
+                <td>Yenny</td>
+                <td><span class="tag-pill">Efectivo</span></td>
+                <td class="text-right amount-danger">-$450.000</td>
+                <td class="text-right actions-cell">
+                  <button type="button" class="icon-action-btn" title="Editar registro"><i class="fas fa-pen"></i></button>
+                  <button type="button" class="icon-action-btn danger" title="Eliminar registro" onclick="abrirModalBorrar('Mercado quincenal')"><i class="fas fa-trash-alt"></i></button>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+      </section>
+
+      <!-- ================= 5. VISTA: HERRAMIENTAS ================= -->
+      <section id="view-herramientas" class="grid-layout" style="display: none;">
+
+        <!-- Herramienta 1: Divisor de Gastos + Cobro WhatsApp -->
+        <div class="glass half-width card-padded tool-panel">
+          <div class="table-card-header">
+            <h3><i class="fas fa-calculator" style="color: var(--accent); margin-right: 8px;"></i>Divisor de Gastos &amp; Cobro</h3>
+          </div>
+
+          <div class="form-grid" style="margin-bottom: 10px;">
+            <div class="grid-span-full">
+              <label class="tool-label" for="concepto-div">Concepto del cobro</label>
+              <input type="text" id="concepto-div" placeholder="Ej: Recibo de energía Enero 2027" class="tool-input">
+            </div>
+
+            <div>
+              <label class="tool-label" for="monto-div">Valor total ($ COP)</label>
+              <input type="number" id="monto-div" placeholder="Ej: 280000" class="tool-input">
+            </div>
+
+            <div>
+              <label class="tool-label" for="personas-div">Dividir entre</label>
+              <input type="number" id="personas-div" value="4" min="1" max="12" class="tool-input">
+            </div>
+          </div>
+
+          <div class="split-result-box">
+            <span>Cuota por persona / familia</span>
+            <strong id="res-div">$0</strong>
+          </div>
+
+          <div class="tool-btn-row">
+            <button type="button" class="btn-action" onclick="dividirGasto()">
+              <i class="fas fa-equals"></i> Calcular cuota
+            </button>
+            <button type="button" class="btn-whatsapp" onclick="copiarCobroWhatsApp()">
+              <i class="fab fa-whatsapp"></i> Copiar cobro
+            </button>
+          </div>
+        </div>
+
+        <!-- Herramienta 2: Exportación y Respaldos -->
+        <div class="glass half-width card-padded tool-panel">
+          <div class="table-card-header">
+            <h3><i class="fas fa-file-export" style="color: var(--success); margin-right: 8px;"></i>Respaldos y Exportación</h3>
+          </div>
+          <p class="card-subtitle" style="margin-bottom: 14px;">
+            Descarga un archivo compatible con Excel o guarda una copia completa de seguridad de las cuentas de 2027.
+          </p>
+
+          <div class="backup-options">
+            <div class="backup-item">
+              <div>
+                <strong>Reporte Mensual (CSV / Excel)</strong>
+                <p>Movimientos, categorías y saldos del período activo.</p>
+              </div>
+              <button type="button" class="btn-outline-accent-sm">
+                <i class="fas fa-file-csv"></i> Exportar
+              </button>
+            </div>
+
+            <div class="backup-item">
+              <div>
+                <strong>Copia de Seguridad Total (JSON)</strong>
+                <p>Incluye perfiles, contratos e historial completo 2027.</p>
+              </div>
+              <button type="button" class="btn-outline-accent-sm" data-roles="admin">
+                <i class="fas fa-download"></i> Respaldar
+              </button>
+            </div>
+          </div>
+
+          <div class="backup-footer">
+            <i class="fas fa-shield-alt"></i>
+            <span>Último respaldo registrado: Sin respaldos aún</span>
+          </div>
+        </div>
+
+        <!-- Herramienta 3: Directorio de Perfiles y Roles (Solo Superadministradora) -->
+        <div class="glass full-width table-card" data-roles="admin">
+          <div class="table-card-header">
+            <div>
+              <h3>Directorio de Perfiles y Permisos</h3>
+              <p class="card-subtitle">Administra quién puede consultar o gestionar las finanzas del hogar</p>
+            </div>
+            <button type="button" class="btn-primary-sm" onclick="abrirModalPerfil()">
+              <i class="fas fa-user-plus"></i> Nuevo perfil
+            </button>
+          </div>
+
+          <table>
+            <thead>
+              <tr>
+                <th>Usuario</th>
+                <th>Rol asignado</th>
+                <th>Acceso</th>
+                <th>Estado</th>
+                <th class="text-right">Acciones</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Yenny Bautista</strong></td>
+                <td>
+                  <span class="role-badge role-badge-sm role-admin">
+                    <i class="fas fa-crown"></i> Superadministradora
+                  </span>
+                </td>
+                <td>Control total</td>
+                <td><span class="status-pill status-pill-ok">Activo</span></td>
+                <td class="text-right">
+                  <button type="button" class="icon-action-btn" title="Perfil principal protegido" disabled>
+                    <i class="fas fa-lock"></i>
+                  </button>
+                </td>
+              </tr>
+              <tr>
+                <td><strong>Andrés Jiménez</strong></td>
+                <td>
+                  <span class="role-badge role-badge-sm role-colaborador">
+                    <i class="fas fa-user-shield"></i> Delegado
+                  </span>
+                </td>
+                <td>Registro y consulta</td>
+                <td><span class="status-pill status-pill-ok">Activo</span></td>
+                <td class="text-right">
+                  <button type="button" class="icon-action-btn" title="Cambiar clave"><i class="fas fa-key"></i></button>
+                  <button type="button" class="icon-action-btn danger" title="Desactivar perfil"><i class="fas fa-user-slash"></i></button>
+                </td>
+              </tr>
+              <tr>
+                <td><strong>Núcleo Familiar 3</strong></td>
+                <td>
+                  <span class="role-badge role-badge-sm role-integrante">
+                    <i class="fas fa-users"></i> Integrante Familiar
+                  </span>
+                </td>
+                <td>Solo lectura (Resumen)</td>
+                <td><span class="status-pill status-pill-ok">Activo</span></td>
+                <td class="text-right">
+                  <button type="button" class="icon-action-btn" title="Cambiar clave"><i class="fas fa-key"></i></button>
+                  <button type="button" class="icon-action-btn danger" title="Desactivar perfil"><i class="fas fa-user-slash"></i></button>
+                </td>
+              </tr>
+              <tr>
+                <td><strong>Inquilino Apto</strong></td>
+                <td>
+                  <span class="role-badge role-badge-sm role-arrendatario">
+                    <i class="fas fa-key"></i> Inquilino
+                  </span>
+                </td>
+                <td>Solo Arrendamiento</td>
+                <td><span class="status-pill status-pill-ok">Activo</span></td>
+                <td class="text-right">
+                  <button type="button" class="icon-action-btn" title="Cambiar clave"><i class="fas fa-key"></i></button>
+                  <button type="button" class="icon-action-btn danger" title="Desactivar perfil"><i class="fas fa-user-slash"></i></button>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+      </section>
+
+    </main>
+
+    <!-- ============================================== -->
+    <!-- BOTÓN FLOTANTE INTERACTIVO (FAB FROSTED)       -->
+    <!-- ============================================== -->
+    <div class="fab-container" id="fab-container" data-roles="admin,colaborador">
+      <div class="fab-menu">
+        <div class="fab-item glass-purple" data-roles="admin,colaborador" onclick="abrirModalMovimiento()">
+          <i class="fas fa-exchange-alt"></i>
+          <div class="fab-label glass-purple">Registrar movimiento</div>
+        </div>
+
+        <div class="fab-item glass-purple" data-roles="admin" onclick="abrirModalPerfil()">
+          <i class="fas fa-user"></i>
+          <div class="fab-label glass-purple">Crear perfil</div>
+        </div>
+
+        <div class="fab-item glass-purple" data-roles="admin" onclick="abrirModalContrato()">
+          <i class="fas fa-file-contract"></i>
+          <div class="fab-label glass-purple">Parametrizar contrato</div>
+        </div>
+      </div>
+
+      <div class="fab glass-purple" onclick="toggleFabMenu()">
+        <i class="fas fa-plus"></i>
+      </div>
+    </div>
+
+    <!-- ============================================== -->
+    <!-- PANTALLA DE ACCESO (LOGIN FROSTED GLASS)       -->
+    <!-- Agrega "active" para previsualizarla           -->
+    <!-- ============================================== -->
+    <div id="login-screen" class="login-overlay">
+      <div class="modal-glass modal-md login-card">
+        <div class="login-header">
+          <div class="login-logo glass-purple">
+            <i class="fas fa-home"></i>
+          </div>
+          <h2>Familia Bautista</h2>
+          <p>Centro de Gestión Financiera · 2027</p>
+        </div>
+
+        <form id="form-login" onsubmit="manejarLogin(event)">
+          <div>
+            <label class="field-label" for="login-usuario">Usuario o Perfil</label>
+            <input type="text" id="login-usuario" placeholder="Ej: Yenny" class="modal-input" autocomplete="username" required>
+          </div>
+
+          <div>
+            <label class="field-label" for="login-password">Contraseña</label>
+            <div class="pwd-container">
+              <input type="password" id="login-password" placeholder="Ingresa tu clave" class="modal-input pwd-input" autocomplete="current-password" required>
+              <div class="pwd-actions">
+                <div class="action-wrapper" onclick="toggleVisibilidadLoginPwd()" title="Mostrar u ocultar clave">
+                  <div class="copy-icon-btn">
+                    <i class="fas fa-eye" id="icon-login-eye"></i>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <p id="login-error" class="login-error-msg"></p>
+
+          <button type="submit" class="btn-save-profile active" style="margin-top: 10px;">
+            Ingresar
+          </button>
+        </form>
+
+        <!-- Barra temporal de prueba de roles (se quitará al conectar Firebase) -->
+        <div class="dev-role-switcher">
+          <span>Vista previa rápida por rol:</span>
+          <div class="dev-role-chips">
+            <button type="button" onclick="accesoRapidoDemo('Yenny', 'admin')">Superadministradora</button>
+            <button type="button" onclick="accesoRapidoDemo('Delegado', 'colaborador')">Delegado</button>
+            <button type="button" onclick="accesoRapidoDemo('Familiar', 'integrante')">Integrante Familiar</button>
+            <button type="button" onclick="accesoRapidoDemo('Inquilino', 'arrendatario')">Inquilino</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============================================== -->
+    <!-- MODAL: REGISTRAR / EDITAR MOVIMIENTO           -->
+    <!-- ============================================== -->
+    <div id="modal-movimiento" class="modal-overlay">
+      <div class="modal-glass modal-lg">
+
+        <div class="modal-header">
+          <h3 id="titulo-modal-movimiento">Registrar Movimiento</h3>
+          <i class="fas fa-times modal-close-icon" onclick="cerrarModalMovimiento()"></i>
+        </div>
+
+        <div class="modal-section">
+          <label class="field-label">Tipo de Movimiento</label>
+          <div class="btn-row">
+            <button type="button" class="role-btn type-btn type-gasto active" onclick="seleccionarTipoMovimiento(this, 'gasto')">
+              <i class="fas fa-arrow-down"></i> Gasto
+            </button>
+            <button type="button" class="role-btn type-btn type-ingreso" onclick="seleccionarTipoMovimiento(this, 'ingreso')">
+              <i class="fas fa-arrow-up"></i> Ingreso
+            </button>
+            <button type="button" class="role-btn type-btn type-abono" onclick="seleccionarTipoMovimiento(this, 'abono')">
+              <i class="fas fa-hand-holding-usd"></i> Abono
+            </button>
+            <button type="button" class="role-btn type-btn type-deuda" onclick="seleccionarTipoMovimiento(this, 'deuda')">
+              <i class="fas fa-file-invoice"></i> Deuda
+            </button>
+          </div>
+        </div>
+
+        <div class="modal-section-sm">
+          <label class="field-label" for="input-mov-monto">Monto ($ COP)</label>
+          <div class="amount-input-wrapper">
+            <span class="currency-prefix">$</span>
+            <input type="text" inputmode="numeric" id="input-mov-monto" placeholder="0" class="modal-input amount-input" oninput="formatearMontoCOP(this); validarFormularioMovimiento();">
+          </div>
+        </div>
+
+        <div class="form-grid">
+          <div class="grid-span-full">
+            <label class="field-label" for="input-mov-concepto">Concepto / Descripción</label>
+            <input type="text" id="input-mov-concepto" placeholder="Ej: Recibo de energía, Mercado semanal, Saldo cuota enero" class="modal-input" oninput="validarFormularioMovimiento()">
+          </div>
+
+          <div>
+            <label class="field-label" for="input-mov-categoria">Categoría</label>
+            <select id="input-mov-categoria" class="modal-input modal-select" onchange="validarFormularioMovimiento()">
+              <option value="Servicios públicos">Servicios públicos</option>
+              <option value="Mercado / Alimentación">Mercado / Alimentación</option>
+              <option value="Mantenimiento hogar">Mantenimiento hogar</option>
+              <option value="Aseo / Suministros">Aseo / Suministros</option>
+              <option value="Arriendo / Canon">Arriendo / Canon</option>
+              <option value="Cuota hogar">Cuota hogar</option>
+              <option value="Otros">Otros</option>
+            </select>
+          </div>
+
+          <div>
+            <label class="field-label" for="input-mov-persona">Persona asociada</label>
+            <select id="input-mov-persona" class="modal-input modal-select">
+              <option value="Casa / General">Casa / General</option>
+              <option value="Yenny">Yenny</option>
+              <option value="Andrés">Andrés</option>
+              <option value="Núcleo Familiar 3">Núcleo Familiar 3</option>
+              <option value="Núcleo Familiar 4">Núcleo Familiar 4</option>
+              <option value="Inquilino">Inquilino</option>
+            </select>
+          </div>
+
+          <div>
+            <label class="field-label" for="input-mov-fecha">Fecha</label>
+            <input type="date" id="input-mov-fecha" class="modal-input date-input" onchange="validarFormularioMovimiento()">
+          </div>
+
+          <div>
+            <label class="field-label">Medio de Pago</label>
+            <div class="btn-row">
+              <button type="button" class="role-btn-outline active" onclick="seleccionarMedioPago(this, 'Efectivo')">
+                <i class="fas fa-money-bill-wave"></i> Efectivo
+              </button>
+              <button type="button" class="role-btn-outline" onclick="seleccionarMedioPago(this, 'Transferencia')">
+                <i class="fas fa-mobile-alt"></i> Transferencia
+              </button>
+            </div>
+          </div>
+
+          <div class="grid-span-full">
+            <label class="field-label" for="input-mov-nota">Nota adicional (opcional)</label>
+            <input type="text" id="input-mov-nota" placeholder="Ej: Pagado por PSE / Comprobante #..." class="modal-input">
+          </div>
+        </div>
+
+        <button id="btn-guardar-movimiento" class="btn-save-profile" onclick="guardarMovimientoSiValido()">
+          Guardar Movimiento
+        </button>
+
+      </div>
+    </div>
+
+    <!-- ============================================== -->
+    <!-- MODAL: CREAR NUEVO PERFIL                      -->
+    <!-- ============================================== -->
+    <div id="modal-perfil" class="modal-overlay">
+      <div class="modal-glass modal-md">
+
+        <div class="modal-header">
+          <h3>Crear Nuevo Perfil</h3>
+          <i class="fas fa-times modal-close-icon" onclick="cerrarModalPerfil()"></i>
+        </div>
+
+        <div class="modal-section">
+          <label class="field-label">Rol del Perfil</label>
+          <div class="btn-row">
+            <button type="button" class="role-btn active" onclick="seleccionarRol(this)">Delegado</button>
+            <button type="button" class="role-btn" onclick="seleccionarRol(this)">Integrante Familiar</button>
+            <button type="button" class="role-btn" onclick="seleccionarRol(this)">Inquilino</button>
+          </div>
+        </div>
+
+        <div>
+          <label class="field-label" for="input-nombre-perfil">Nombre del Perfil</label>
+          <input type="text" id="input-nombre-perfil" placeholder="Ej: Carlos Bautista" class="modal-input" oninput="capitalizarNombres(this); validarFormularioPerfil();">
+        </div>
+
+        <div>
+          <label class="field-label" for="input-password-perfil">Contraseña de Acceso</label>
+          <div class="pwd-container">
+            <input type="text" id="input-password-perfil" placeholder="Escribe o genera una clave" class="modal-input pwd-input" oninput="validarFormularioPerfil()">
+
+            <div class="pwd-actions">
+              <div id="wrapper-copy-btn" class="action-wrapper" style="display: none;" onclick="copiarPasswordManual()" title="Copiar al portapapeles">
+                <div id="icono-copiar" class="copy-icon-btn">
+                  <i class="fas fa-copy"></i>
+                </div>
+              </div>
+
+              <div class="action-wrapper tooltip-container">
+                <button type="button" class="gen-pwd-btn" onclick="generarPassword()">
+                  <i class="fas fa-magic"></i>
+                </button>
+                <span class="tooltip-text">Generar contraseña genérica</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="pwd-rules">
+            <div class="pwd-rule" id="rule-length">
+              <div class="rule-circle"><i class="fas fa-check"></i></div>
+              <span>8 caracteres mínimos</span>
+            </div>
+            <div class="pwd-rule" id="rule-case">
+              <div class="rule-circle"><i class="fas fa-check"></i></div>
+              <span>Una letra mayúscula y una minúscula</span>
+            </div>
+            <div class="pwd-rule" id="rule-num">
+              <div class="rule-circle"><i class="fas fa-check"></i></div>
+              <span>Un número</span>
+            </div>
+            <div class="pwd-rule" id="rule-spec">
+              <div class="rule-circle"><i class="fas fa-check"></i></div>
+              <span>Un carácter especial</span>
+            </div>
+          </div>
+        </div>
+
+        <button id="btn-guardar-perfil" class="btn-save-profile" onclick="guardarPerfilSiValido()">
+          Guardar Perfil
+        </button>
+
+      </div>
+    </div>
+
+    <!-- ============================================== -->
+    <!-- MODAL: PARAMETRIZAR CONTRATO                   -->
+    <!-- ============================================== -->
+    <div id="modal-contrato" class="modal-overlay">
+      <div class="modal-glass modal-lg">
+
+        <div class="modal-header">
+          <h3>Parametrizar Contrato</h3>
+          <i class="fas fa-times modal-close-icon" onclick="cerrarModalContrato()"></i>
+        </div>
+
+        <div class="modal-section">
+          <div class="btn-row" style="margin-top: 0;">
+            <button type="button" class="role-btn active" onclick="seleccionarAccionContrato(this)">Generar contrato</button>
+            <button type="button" class="role-btn" onclick="seleccionarAccionContrato(this)">Cargar contrato</button>
+          </div>
+          <div class="btn-row">
+            <button type="button" class="role-btn-outline active" onclick="seleccionarTipoContrato(this, 'ordinal')">Contrato ordinario</button>
+            <button type="button" class="role-btn-outline" onclick="seleccionarTipoContrato(this, 'familiar')">Contrato familiar</button>
+          </div>
+        </div>
+
+        <div class="form-grid">
+
+          <div class="grid-span-full">
+            <label class="field-label">Arrendatario / Inquilino</label>
+
+            <div class="custom-dropdown-container" id="dropdown-arrendatario-container">
+              <button type="button" class="custom-dropdown-btn" style="margin-bottom: 0;" onclick="toggleDropdownArrendatario(event)">
+                <span id="selected-arrendatario-text">Seleccionar perfil existente...</span>
+                <i class="fas fa-chevron-down" style="font-size: 0.8rem; opacity: 0.7;"></i>
+              </button>
+
+              <div class="custom-dropdown-menu">
+                <div class="dropdown-empty-msg" id="msg-dropdown-perfiles">
+                  No se encontraron perfiles activos para parametrizar.
+                </div>
+
+                <button type="button" class="add-profile-inline-btn" onclick="transicionCrearPerfil(event)">
+                  <span>Agregar nuevo perfil</span>
+                  <span class="plus-icon">+</span>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div class="field-col">
+            <label class="field-label" for="input-canon">Canon Base ($)</label>
+            <input type="number" id="input-canon" placeholder="$ 0" class="modal-input" style="margin-bottom: 0;">
+            <div class="override-toggle" id="toggle-canon" onclick="toggleFieldOverride('input-canon', 'toggle-canon')" style="display: none;">
+              <div class="rule-circle"><i class="fas fa-check"></i></div>
+              <span>Eximido</span>
+            </div>
+          </div>
+
+          <div class="field-col">
+            <label class="field-label" for="input-dia-pago">Día de Corte/Pago</label>
+            <input type="number" id="input-dia-pago" placeholder="Ej: 5" min="1" max="31" class="modal-input" style="margin-bottom: 0;">
+            <div class="override-toggle" id="toggle-dia" onclick="toggleFieldOverride('input-dia-pago', 'toggle-dia')" style="display: none;">
+              <div class="rule-circle"><i class="fas fa-check"></i></div>
+              <span>A beneficio</span>
+            </div>
+          </div>
+
+          <div class="field-col">
+            <label class="field-label">Fecha de Inicio</label>
+            <input type="date" class="modal-input date-input" style="margin-bottom: 15px;">
+          </div>
+
+          <div class="field-col">
+            <label class="field-label" for="input-vencimiento">Fecha de Vencimiento</label>
+            <input type="date" id="input-vencimiento" class="modal-input date-input" style="margin-bottom: 0;">
+            <div class="override-toggle" id="toggle-vencimiento" onclick="toggleFieldOverride('input-vencimiento', 'toggle-vencimiento')" style="display: none;">
+              <div class="rule-circle"><i class="fas fa-check"></i></div>
+              <span>Indefinido</span>
+            </div>
+          </div>
+
+          <div id="container-observaciones" class="grid-span-full" style="display: none;">
+            <label class="field-label">Observaciones</label>
+            <textarea maxlength="2000" placeholder="Escribe aquí las observaciones del contrato..." class="modal-input modal-textarea"></textarea>
+          </div>
+
+        </div>
+
+        <button id="btn-guardar-contrato" class="btn-save-profile active" style="margin-top: 5px;" onclick="guardarContrato()">
+          Guardar Contrato
+        </button>
+
+      </div>
+    </div>
+
+    <!-- ============================================== -->
+    <!-- MODAL: CONFIRMAR ELIMINACIÓN DE REGISTRO       -->
+    <!-- ============================================== -->
+    <div id="modal-confirmar-borrar" class="modal-overlay">
+      <div class="modal-glass modal-sm confirm-modal">
+        <div class="confirm-icon">
+          <i class="fas fa-trash-alt"></i>
+        </div>
+        <h3>¿Eliminar este registro?</h3>
+        <p id="texto-confirmar-borrar">
+          Se borrará de forma permanente y se recalcularán los saldos del mes.
+        </p>
+
+        <div class="confirm-actions">
+          <button type="button" class="btn-ghost-md" onclick="cerrarModalBorrar()">Cancelar</button>
+          <button type="button" class="btn-danger-md" id="btn-confirmar-borrar">Sí, eliminar</button>
+        </div>
+      </div>
+    </div>
+
+    <script src="js/firebase.js"></script>
+    <script src="js/app.js"></script>
+  </body>
+</html>
